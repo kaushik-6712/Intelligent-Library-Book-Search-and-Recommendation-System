@@ -1,0 +1,42 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Sensitive information
+.env
+.env.*
+!.env.example
+
+# Database
+db.sqlite3
+*.sql
+
+# Generated files
+*.log
+staticfiles/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Machine learning cache
+book_embeddings.pkl
+
+# Windows files
+Thumbs.db
+# Generated machine learning embeddings
+*.pkl
+
+# Backup files
+*_backup*.py
+
+# Local credentials
+.env
+.env.*
+!.env.example

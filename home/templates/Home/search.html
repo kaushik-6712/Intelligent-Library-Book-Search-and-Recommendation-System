@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartLibrary AI | Discover Books</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        /* NAVIGATION */
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .nav-links a:hover {
+            color: #facc15;
+        }
+
+        .admin-link {
+            background: #facc15;
+            color: #172554 !important;
+            padding: 10px 16px;
+            border-radius: 7px;
+        }
+
+        .admin-link:hover {
+            background: #fde047;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px 60px;
+        }
+
+        /* SEARCH HERO */
+
+        .hero {
+            background: linear-gradient(
+                120deg,
+                #1e40af,
+                #6366f1
+            );
+            color: white;
+            padding: 48px 25px;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            margin: 0 0 12px;
+        }
+
+        .hero p {
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .search-form input,
+        .search-form select {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .search-form input {
+            flex: 2;
+            min-width: 230px;
+        }
+
+        .search-form select {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .search-form button {
+            padding: 15px 28px;
+            background: #facc15;
+            color: #172554;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .search-form button:hover {
+            background: #fde047;
+        }
+
+        /* AI COVER SEARCH */
+
+        .cover-search-section {
+            margin-top: 25px;
+        }
+
+        .cover-search-section p {
+            font-size: 14px;
+            margin: 10px 0;
+            color: #e0e7ff;
+        }
+
+        .cover-search-button {
+            display: inline-block;
+            padding: 13px 25px;
+            background: white;
+            color: #1e40af;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: background 0.2s,
+                        transform 0.2s;
+        }
+
+        .cover-search-button:hover {
+            background: #e0e7ff;
+            transform: translateY(-2px);
+        }
+
+        /* BOOK RESULTS */
+
+        .section-title {
+            margin: 35px 0 20px;
+            font-size: 24px;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(240px, 1fr)
+            );
+            gap: 22px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .cover-area {
+            height: 260px;
+            background: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .cover-area img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .no-cover {
+            color: #64748b;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .book-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-info h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            line-height: 1.4;
+        }
+
+        .book-info p {
+            font-size: 14px;
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+
+        /* AVAILABILITY */
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .available {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .unavailable {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        /* RECOMMENDATION BUTTON */
+
+        .recommend-button {
+            display: block;
+            margin-top: auto;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .recommend-button:hover {
+            background: #1d4ed8;
+        }
+
+        /* NEARBY LIBRARY BUTTON */
+
+        .nearby-button {
+            display: block;
+            margin-top: 10px;
+            padding: 12px;
+            background: #0f766e;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .nearby-button:hover {
+            background: #115e59;
+        }
+
+        /* FUZZY SUGGESTIONS */
+
+        .suggestions {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 30px;
+        }
+
+        .suggestions li {
+            margin: 12px 0;
+        }
+
+        .suggestions a {
+            color: #2563eb;
+        }
+
+        .score {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .message {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 600px) {
+
+            .hero h1 {
+                font-size: 27px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form input,
+            .search-form select,
+            .search-form button {
+                width: 100%;
+            }
+
+            .navbar {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .cover-search-button {
+                width: 100%;
+            }
+
+            .book-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <nav class="navbar">
+
+        <a href="{% url 'search_books' %}"
+           class="brand">
+
+            📚 SmartLibrary AI
+
+        </a>
+
+        <div class="nav-links">
+
+            <a href="{% url 'search_books' %}">
+                Search Books
+            </a>
+
+            <!-- NEW AI COVER SEARCH LINK -->
+
+            <a href="{% url 'cover_image_search' %}">
+                📷 AI Cover Search
+            </a>
+
+            <a href="{% url 'nearby_libraries' %}">
+                📍 Nearby Libraries
+            </a>
+
+            <a href="{% url 'analytics_dashboard' %}">
+                Analytics
+            </a>
+
+            <a href="{% url 'admin:index' %}"
+               class="admin-link">
+                Admin
+            </a>
+
+        </div>
+
+    </nav>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="container">
+
+        <!-- SEARCH SECTION -->
+
+        <section class="hero">
+
+            <h1>Discover Your Next Great Read</h1>
+
+            <p>
+                Search by title, author, genre, or describe
+                the kind of book you want.
+            </p>
+
+            <form method="GET"
+                  action="{% url 'search_books' %}"
+                  class="search-form">
+
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Search books or describe a story..."
+                >
+
+                <select name="genre">
+
+                    <option value="">All Genres</option>
+
+                    {% for genre_name in genres %}
+
+                        <option value="{{ genre_name }}"
+                            {% if selected_genre == genre_name %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ genre_name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Search
+                </button>
+
+            </form>
+
+            <!-- NEW AI COVER SEARCH SECTION -->
+
+            <div class="cover-search-section">
+
+                <p>
+                    Don't know the book title?
+                    Search using a book cover image.
+                </p>
+
+                <a href="{% url 'cover_image_search' %}"
+                   class="cover-search-button">
+
+                    📷 Search by Book Cover
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- SEARCH RESULTS -->
+
+        {% if query or selected_genre %}
+
+            {% if books %}
+
+                <h2 class="section-title">
+                    Search Results
+                </h2>
+
+                <div class="book-grid">
+
+                    {% for book in books %}
+
+                        <article class="book-card">
+
+                            <div class="cover-area">
+
+                                {% if book.cover_url %}
+
+                                    <img
+                                        src="{{ book.cover_url }}"
+                                        alt="Cover of {{ book.title }}"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <span class="no-cover">
+                                        📖 No Cover Available
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="book-info">
+
+                                <h3>{{ book.title }}</h3>
+
+                                <p>
+                                    <strong>Author:</strong>
+                                    {{ book.author|default:"Unknown" }}
+                                </p>
+
+                                <p>
+                                    <strong>Genre:</strong>
+                                    {{ book.genre|default:"Unknown" }}
+                                </p>
+
+                                <p>
+                                    <strong>Year:</strong>
+                                    {{ book.publication_year|default:"Unknown" }}
+                                </p>
+
+                                <p>
+                                    <strong>Shelf:</strong>
+                                    {{ book.shelf_location|default:"Not assigned" }}
+                                </p>
+
+                                <p>
+
+                                    {% if book.available %}
+
+                                        <span class="status available">
+                                            Available
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status unavailable">
+                                            Unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                </p>
+
+                                <a
+                                    href="{% url 'book_recommendations' book.id %}"
+                                    class="recommend-button"
+                                >
+                                    Find Similar Books
+                                </a>
+
+                                <a
+                                    href="{% url 'nearby_libraries' %}?book={{ book.title|urlencode }}"
+                                    class="nearby-button"
+                                >
+                                    📍 Find Nearby Libraries
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            <!-- FUZZY SEARCH SUGGESTIONS -->
+
+            {% if suggestions %}
+
+                <section class="suggestions">
+
+                    <h2>Did You Mean?</h2>
+
+                    <ul>
+
+                        {% for suggestion in suggestions %}
+
+                            <li>
+
+                                <a href="{% url 'search_books' %}?q={{ suggestion.title|urlencode }}">
+
+                                    {{ suggestion.title }}
+
+                                </a>
+
+                                <span class="score">
+                                    {{ suggestion.score }}% match
+                                </span>
+
+                            </li>
+
+                        {% endfor %}
+
+                    </ul>
+
+                </section>
+
+            {% endif %}
+
+            <!-- SEMANTIC SEARCH RESULTS -->
+
+            {% if semantic_results %}
+
+                <h2 class="section-title">
+                    AI-Powered Book Matches
+                </h2>
+
+                <div class="book-grid">
+
+                    {% for result in semantic_results %}
+
+                        <article class="book-card">
+
+                            <div class="cover-area">
+
+                                {% if result.book.cover_url %}
+
+                                    <img
+                                        src="{{ result.book.cover_url }}"
+                                        alt="Cover of {{ result.book.title }}"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <span class="no-cover">
+                                        📖 No Cover Available
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="book-info">
+
+                                <h3>
+                                    {{ result.book.title }}
+                                </h3>
+
+                                <p>
+                                    <strong>Author:</strong>
+                                    {{ result.book.author|default:"Unknown" }}
+                                </p>
+
+                                <p>
+                                    <strong>Genre:</strong>
+                                    {{ result.book.genre|default:"Unknown" }}
+                                </p>
+
+                                <p>
+                                    <strong>Shelf:</strong>
+                                    {{ result.book.shelf_location|default:"Not assigned" }}
+                                </p>
+
+                                <p>
+
+                                    {% if result.book.available %}
+
+                                        <span class="status available">
+                                            Available
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status unavailable">
+                                            Unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                </p>
+
+                                <p class="score">
+                                    AI Similarity: {{ result.score }}%
+                                </p>
+
+                                <a
+                                    href="{% url 'book_recommendations' result.book.id %}"
+                                    class="recommend-button"
+                                >
+                                    Find Similar Books
+                                </a>
+
+                                <a
+                                    href="{% url 'nearby_libraries' %}?book={{ result.book.title|urlencode }}"
+                                    class="nearby-button"
+                                >
+                                    📍 Find Nearby Libraries
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+            <!-- NO RESULTS -->
+
+            {% if not books and not suggestions and not semantic_results %}
+
+                <p class="message">
+                    No matching books found. Try another
+                    title, author, or genre.
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p class="message">
+                Welcome to SmartLibrary AI!
+                Enter a search, choose a genre,
+                or search using a book cover image.
+            </p>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>
+     

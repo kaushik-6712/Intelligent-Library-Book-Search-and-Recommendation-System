@@ -1,0 +1,419 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cover Search | SmartLibrary AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+            color: #17213d;
+            font-family: Arial, sans-serif;
+        }
+
+        nav {
+            background: #1c2855;
+            padding: 18px 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            background: linear-gradient(
+                120deg,
+                #2945aa,
+                #605eeb
+            );
+            color: white;
+            text-align: center;
+            padding: 38px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+        }
+
+        .hero p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .upload-card {
+            background: white;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+        }
+
+        .upload-card h2 {
+            margin-top: 0;
+        }
+
+        .upload-card input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #d2d9e8;
+            border-radius: 8px;
+            margin: 18px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #345dec;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            padding: 13px 22px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .btn:hover {
+            background: #2449c9;
+        }
+
+        .preview {
+            display: none;
+            max-width: 190px;
+            max-height: 260px;
+            object-fit: contain;
+            margin: 18px auto;
+            border-radius: 8px;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #a32121;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 20px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill,
+                minmax(210px, 1fr)
+            );
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+
+        .cover-area {
+            background: #e5eaf3;
+            padding: 15px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cover-area img {
+            max-width: 100%;
+            max-height: 190px;
+            object-fit: contain;
+        }
+
+        .book-info {
+            padding: 17px;
+        }
+
+        .book-info h3 {
+            margin-top: 0;
+            font-size: 16px;
+        }
+
+        .book-info p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .score {
+            color: #244fcb;
+            font-weight: bold;
+        }
+
+        .available {
+            color: #138044;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: #bd3434;
+            font-weight: bold;
+        }
+
+        .book-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 15px;
+        }
+
+        .book-actions a {
+            text-align: center;
+        }
+
+        .library-btn {
+            background: #347b73;
+        }
+
+        .library-btn:hover {
+            background: #28635c;
+        }
+
+        .empty {
+            background: white;
+            border-radius: 9px;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <a href="{% url 'search_books' %}">
+        📚 SmartLibrary AI
+    </a>
+
+    <div class="nav-links">
+        <a href="{% url 'search_books' %}">
+            Search Books
+        </a>
+
+        <a href="{% url 'nearby_libraries' %}">
+            📍 Find Libraries
+        </a>
+
+        <a href="{% url 'cover_image_search' %}">
+            AI Cover Search
+        </a>
+
+        <a href="{% url 'analytics_dashboard' %}">
+            Analytics
+        </a>
+
+        <a href="/admin/">
+            Admin
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <div class="hero">
+        <h1>📷 AI Book Cover Search</h1>
+        <p>
+            Upload a book cover and discover
+            visually similar books using AI.
+        </p>
+    </div>
+
+    <div class="upload-card">
+        <h2>Upload a Book Cover</h2>
+
+        <p>
+            Choose an image of a book cover.
+            Our ResNet-50 AI model will compare
+            it against the library collection.
+        </p>
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+        >
+            {% csrf_token %}
+
+            <input
+                type="file"
+                id="cover_image"
+                name="cover_image"
+                accept="image/*"
+                required
+            >
+
+            <img
+                id="imagePreview"
+                class="preview"
+                alt="Selected book cover preview"
+            >
+
+            <button type="submit" class="btn">
+                🔍 Find Matching Books
+            </button>
+        </form>
+    </div>
+
+    {% if error %}
+        <div class="error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if results %}
+
+        <h2>AI Cover Matching Results</h2>
+
+        <div class="results-grid">
+
+            {% for result in results %}
+
+                <div class="book-card">
+
+                    <div class="cover-area">
+
+                        {% if result.book.cover_url %}
+                            <img
+                                src="{{ result.book.cover_url }}"
+                                alt="{{ result.book.title }}"
+                            >
+                        {% else %}
+                            <span>No Cover Available</span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="book-info">
+
+                        <h3>{{ result.book.title }}</h3>
+
+                        <p>
+                            <strong>Author:</strong>
+                            {{ result.book.author }}
+                        </p>
+
+                        <p>
+                            <strong>Genre:</strong>
+                            {{ result.book.genre }}
+                        </p>
+
+                        <p>
+                            <strong>Year:</strong>
+                            {{ result.book.publication_year }}
+                        </p>
+
+                        <p class="score">
+                            AI Visual Similarity:
+                            {{ result.similarity }}%
+                        </p>
+
+                        <p>
+                            <strong>Availability:</strong>
+
+                            {% if result.book.available %}
+                                <span class="available">
+                                    Available
+                                </span>
+                            {% else %}
+                                <span class="unavailable">
+                                    Unavailable
+                                </span>
+                            {% endif %}
+                        </p>
+
+                        <div class="book-actions">
+
+                            <a
+                                class="btn"
+                                href="{% url 'book_recommendations' result.book.id %}"
+                            >
+                                Find Similar Books
+                            </a>
+
+                            <a
+                                class="btn library-btn"
+                                href="{% url 'nearby_libraries' %}?book={{ result.book.title|urlencode }}"
+                            >
+                                📍 Find Libraries
+                            </a>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% elif searched and not error %}
+
+        <div class="empty">
+            No matching covers found.
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+    const fileInput = document.getElementById("cover_image");
+    const preview = document.getElementById("imagePreview");
+
+    fileInput.addEventListener("change", function () {
+        const file = this.files[0];
+
+        if (!file) {
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+
+        preview.onload = function () {
+            URL.revokeObjectURL(objectUrl);
+        };
+
+        preview.src = objectUrl;
+        preview.style.display = "block";
+    });
+</script>
+
+</body>
+</html>

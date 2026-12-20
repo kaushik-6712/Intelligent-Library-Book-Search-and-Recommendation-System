@@ -1,0 +1,21 @@
+﻿Query Number,Query,Method,Retrieved,Relevant,Precision@5,Coverage@5
+1,Stories about humans traveling across galaxies,Semantic,5,3,0.600,1.000
+1,Stories about humans traveling across galaxies,TF-IDF,1,0,0.000,0.200
+2,Books about magic and imaginary worlds,Semantic,5,5,1.000,1.000
+2,Books about magic and imaginary worlds,TF-IDF,4,4,0.800,0.800
+3,Stories about detectives solving murder mysteries,Semantic,5,5,1.000,1.000
+3,Stories about detectives solving murder mysteries,TF-IDF,5,4,0.800,1.000
+4,Books about romantic relationships and falling in love,Semantic,5,5,1.000,1.000
+4,Books about romantic relationships and falling in love,TF-IDF,5,3,0.600,1.000
+5,Stories about historical wars and ancient civilizations,Semantic,5,4,0.800,1.000
+5,Stories about historical wars and ancient civilizations,TF-IDF,5,0,0.000,1.000
+6,Stories about ghosts and supernatural events,Semantic,5,4,0.800,1.000
+6,Stories about ghosts and supernatural events,TF-IDF,1,0,0.000,0.200
+7,Books about adventurous journeys and exploration,Semantic,5,5,1.000,1.000
+7,Books about adventurous journeys and exploration,TF-IDF,2,0,0.000,0.400
+8,Books about lives of famous people,Semantic,5,3,0.600,1.000
+8,Books about lives of famous people,TF-IDF,2,0,0.000,0.400
+9,Books about computers and artificial intelligence,Semantic,5,5,1.000,1.000
+9,Books about computers and artificial intelligence,TF-IDF,4,2,0.400,0.800
+10,Books about personal development and success,Semantic,5,1,0.200,1.000
+10,Books about personal development and success,TF-IDF,2,0,0.000,0.400

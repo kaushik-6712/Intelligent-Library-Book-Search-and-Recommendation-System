@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommendations | SmartLibrary AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fb;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 18px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .brand {
+            color: white;
+            text-decoration: none;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 20px 60px;
+        }
+
+        .page-title {
+            font-size: 30px;
+            margin: 0 0 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .section-title {
+            margin: 35px 0 20px;
+            font-size: 24px;
+        }
+
+        .selected-book {
+            background: white;
+            border-radius: 16px;
+            border-left: 5px solid #2563eb;
+            padding: 25px;
+            display: flex;
+            gap: 25px;
+            align-items: flex-start;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .selected-cover {
+            width: 170px;
+            height: 235px;
+            background: #e2e8f0;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .selected-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .selected-info h2 {
+            margin-top: 0;
+            line-height: 1.4;
+        }
+
+        .selected-info p {
+            line-height: 1.6;
+            margin: 8px 0;
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fill, minmax(245px, 1fr)
+            );
+            gap: 22px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            transition: transform 0.2s;
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .cover-area {
+            height: 260px;
+            background: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .cover-area img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .no-cover {
+            color: #64748b;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .book-info {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-info h3 {
+            margin: 0 0 12px;
+            line-height: 1.4;
+        }
+
+        .book-info p {
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 6px 0;
+        }
+
+        .status {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .available {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .unavailable {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        .score {
+            font-weight: bold;
+            color: #1d4ed8;
+        }
+
+        .explanation {
+            background: #eff6ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 12px 0 18px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #1e40af;
+        }
+
+        .button {
+            display: block;
+            padding: 12px;
+            margin-top: auto;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty-message {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 650px) {
+            .selected-book {
+                flex-direction: column;
+            }
+
+            .selected-cover {
+                width: 140px;
+                height: 195px;
+            }
+
+            .page-title {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a href="{% url 'search_books' %}" class="brand">
+        📚 SmartLibrary AI
+    </a>
+
+    <a href="{% url 'search_books' %}" class="nav-link">
+        Back to Search
+    </a>
+</nav>
+
+<main class="container">
+
+    <h1 class="page-title">AI Book Recommendations</h1>
+
+    <p class="subtitle">
+        Discover books with similar genres, themes,
+        and content.
+    </p>
+
+    <!-- SELECTED BOOK -->
+
+    <section class="selected-book">
+
+        <div class="selected-cover">
+            {% if selected_book.cover_url %}
+                <img src="{{ selected_book.cover_url }}"
+                     alt="Cover of {{ selected_book.title }}">
+            {% else %}
+                <span class="no-cover">
+                    📖 No Cover Available
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="selected-info">
+
+            <h2>{{ selected_book.title }}</h2>
+
+            <p>
+                <strong>Author:</strong>
+                {{ selected_book.author|default:"Unknown" }}
+            </p>
+
+            <p>
+                <strong>Genre:</strong>
+                {{ selected_book.genre|default:"Unknown" }}
+            </p>
+
+            <p>
+                <strong>Publication Year:</strong>
+                {{ selected_book.publication_year|default:"Unknown" }}
+            </p>
+
+            <p>
+                <strong>Shelf Location:</strong>
+                {{ selected_book.shelf_location|default:"Not assigned" }}
+            </p>
+
+            <p>
+                <strong>Availability:</strong>
+
+                {% if selected_book.available %}
+                    <span class="status available">Available</span>
+                {% else %}
+                    <span class="status unavailable">
+                        Unavailable
+                    </span>
+                {% endif %}
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- RECOMMENDATIONS -->
+
+    <h2 class="section-title">
+        Recommended Books
+    </h2>
+
+    <div class="book-grid">
+
+        {% for result in recommendations %}
+
+            <article class="book-card">
+
+                <div class="cover-area">
+
+                    {% if result.book.cover_url %}
+                        <img src="{{ result.book.cover_url }}"
+                             alt="Cover of {{ result.book.title }}"
+                             loading="lazy">
+                    {% else %}
+                        <span class="no-cover">
+                            📖 No Cover Available
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="book-info">
+
+                    <h3>{{ result.book.title }}</h3>
+
+                    <p>
+                        <strong>Author:</strong>
+                        {{ result.book.author|default:"Unknown" }}
+                    </p>
+
+                    <p>
+                        <strong>Genre:</strong>
+                        {{ result.book.genre|default:"Unknown" }}
+                    </p>
+
+                    <p>
+                        <strong>Year:</strong>
+                        {{ result.book.publication_year|default:"Unknown" }}
+                    </p>
+
+                    <p>
+                        <strong>Shelf:</strong>
+                        {{ result.book.shelf_location|default:"Not assigned" }}
+                    </p>
+
+                    <p>
+                        {% if result.book.available %}
+                            <span class="status available">
+                                Available
+                            </span>
+                        {% else %}
+                            <span class="status unavailable">
+                                Unavailable
+                            </span>
+                        {% endif %}
+                    </p>
+
+                    <p>
+                        <strong>AI Relevance:</strong>
+                        <span class="score">
+                            {{ result.score }}%
+                        </span>
+                    </p>
+
+                    <div class="explanation">
+                        <strong>Why recommended?</strong>
+                        <p>
+                            {{ result.reason|default:"Related book content and themes." }}
+                        </p>
+                    </div>
+
+                    <a href="{% url 'book_recommendations' result.book.id %}"
+                       class="button">
+                        Find Similar Books
+                    </a>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <p class="empty-message">
+                No recommendations available for this book yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</main>
+
+</body>
+</html>
